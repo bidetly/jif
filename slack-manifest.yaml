@@ -1,10 +1,10 @@
 display_information:
-  name: gif
+  name: jif
   description: Search, shuffle and send a GIF
   background_color: "#0b8f3c"
 features:
   bot_user:
-    display_name: gif
+    display_name: jif
     always_online: true
   slash_commands:
     - command: /jif
