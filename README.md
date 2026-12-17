@@ -1,4 +1,4 @@
-# gif 🚀
+# jif 🚀
 
 A Slack bot that finds you the perfect reaction GIF. The command is `/jif` (it's pronounced JIF), because Slack's own built-in `/gif` always takes priority over app commands.
 
@@ -29,11 +29,11 @@ Sign in at <https://partner.klipy.com>, open **API Keys**, create a platform and
 ```sh
 cp .env.example .env    # fill in the three values
 docker compose up -d --build
-docker compose logs -f  # "gif v1.1.0 (commit …)" then "starting gif in Socket Mode"
+docker compose logs -f  # "jif v1.1.1 (commit …)" then "starting jif in Socket Mode"
 ```
 
 ### With Arcane (git sync)
-Same as stonks: GitOps sync on `https://github.com/bidetly/gif`, branch `main`, compose path `compose.yml`, **directory mode**. Put `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN` and `KLIPY_API_KEY` in the project's `.env`, then **Build & Deploy**.
+Same as stonks: GitOps sync on `https://github.com/bidetly/jif`, branch `main`, compose path `compose.yml`, **directory mode**. Put `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN` and `KLIPY_API_KEY` in the project's `.env`, then **Build & Deploy**.
 
 ### Without Docker
 ```sh
@@ -66,4 +66,4 @@ set -a; . ./.env; set +a
 - `gifbot/version.py`: git commit lookup for the startup log
 
 ## Versioning
-The version lives in `gifbot/__init__.py` (semver). At startup the bot logs it with the git commit it was built from, e.g. `gif v1.1.0 (commit 34f73bb8456f)`. `/jif help` shows the version too.
+The version lives in `gifbot/__init__.py` (semver). At startup the bot logs it with the git commit it was built from, e.g. `jif v1.1.1 (commit 34f73bb8456f)`. `/jif help` shows the version too.

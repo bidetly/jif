@@ -32,7 +32,7 @@ def help_text(command: str) -> str:
     return (
         f"*Usage:* `{command} <search terms>`, e.g. `{command} stonks only go up`\n"
         "You get a private preview first: *Shuffle* through the results, then *Send* the one you like.\n"
-        f"_gif v{__version__} · {POWERED_BY}_"
+        f"_jif v{__version__} · {POWERED_BY}_"
     )
 
 
@@ -164,7 +164,7 @@ def main() -> None:
     )
     # httpx logs every request URL at INFO, and KLIPY puts the API key in the URL.
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    log.info("gif v%s (commit %s)", __version__, git_sha())
+    log.info("jif v%s (commit %s)", __version__, git_sha())
     required = ("SLACK_BOT_TOKEN", "SLACK_APP_TOKEN", "KLIPY_API_KEY")
     missing = [k for k in required if not os.environ.get(k)]
     if missing:
@@ -190,7 +190,7 @@ def main() -> None:
     )
     log.info("KLIPY rating %s, %d results per search", klipy.rating, klipy.limit)
     app = create_app(klipy, command=os.environ.get("GIF_COMMAND", DEFAULT_COMMAND), token=bot_token)
-    log.info("starting gif in Socket Mode 🚀")
+    log.info("starting jif in Socket Mode 🚀")
     SocketModeHandler(app, os.environ["SLACK_APP_TOKEN"]).start()
 
 

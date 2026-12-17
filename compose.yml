@@ -1,8 +1,8 @@
 services:
-  gif:
+  jif:
     build: .
-    image: gif:latest
-    container_name: gif
+    image: jif:latest
+    container_name: jif
     restart: unless-stopped
     # Values come from a .env file next to this compose file
     # (or from the project's environment settings in Arcane).
