@@ -1,0 +1,23 @@
+services:
+  gif:
+    build: .
+    image: gif:latest
+    container_name: gif
+    restart: unless-stopped
+    # Values come from a .env file next to this compose file
+    # (or from the project's environment settings in Arcane).
+    environment:
+      SLACK_BOT_TOKEN: ${SLACK_BOT_TOKEN:?set SLACK_BOT_TOKEN}
+      SLACK_APP_TOKEN: ${SLACK_APP_TOKEN:?set SLACK_APP_TOKEN}
+      KLIPY_API_KEY: ${KLIPY_API_KEY:?set KLIPY_API_KEY}
+      GIF_RATING: ${GIF_RATING:-pg-13}
+      GIF_LOCALE: ${GIF_LOCALE:-en_US}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
