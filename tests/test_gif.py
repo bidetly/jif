@@ -117,3 +117,32 @@ def test_posted_blocks():
     assert blocks[0]["image_url"].endswith("md.gif")
     assert "<@U1>" in blocks[1]["elements"][0]["text"]
     assert "&lt;3" in blocks[1]["elements"][0]["text"]
+
+
+def test_github_sha_fallback(monkeypatch):
+    import io
+
+    from gifbot import version
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    seen = []
+
+    def fake(req, timeout):
+        seen.append(req.full_url)
+        return Resp(json.dumps({"sha": "feed1234"}).encode())
+
+    monkeypatch.setattr(version.urllib.request, "urlopen", fake)
+    assert version.github_sha() == "feed1234"
+    assert seen == ["https://api.github.com/repos/bidetly/jif/commits/main"]
+
+    def boom(req, timeout):
+        raise OSError("offline")
+
+    monkeypatch.setattr(version.urllib.request, "urlopen", boom)
+    assert version.github_sha() is None
