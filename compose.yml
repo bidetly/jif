@@ -12,6 +12,8 @@ services:
       KLIPY_API_KEY: ${KLIPY_API_KEY:?set KLIPY_API_KEY}
       GIF_RATING: ${GIF_RATING:-pg-13}
       GIF_LOCALE: ${GIF_LOCALE:-en_US}
+      GIF_RESULTS: ${GIF_RESULTS:-24}
+      GIF_COMMAND: ${GIF_COMMAND:-/jif}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     read_only: true
     security_opt:
