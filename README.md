@@ -13,6 +13,8 @@ GIFs come from [KLIPY](https://klipy.com) (Tenor's API shut down in June 2026). 
 
 It runs in **Socket Mode** like [stonks](https://github.com/bidetly/stonks) and [emojify](https://github.com/bidetly/emojify): no public URL, no open ports.
 
+The app icon is [`assets/gif-avatar.png`](assets/gif-avatar.png): upload it under **Basic Information → Display Information**.
+
 ## Setup
 
 ### 1. Slack app
