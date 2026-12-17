@@ -1,4 +1,6 @@
-"""Slack app: /gif <search terms> over Socket Mode.
+"""Slack app: /jif <search terms> over Socket Mode.
+
+Not /gif: Slack has a built-in /gif that always wins over app commands.
 
 The command shows a private preview with Send / Shuffle / Back / Cancel
 buttons. Nothing is posted to the channel until you press Send.
@@ -24,12 +26,14 @@ log = logging.getLogger("gifbot")
 
 SEND, NEXT, PREV, CANCEL = "gif_send", "gif_next", "gif_prev", "gif_cancel"
 POWERED_BY = "Powered by KLIPY"
+DEFAULT_COMMAND = "/jif"
 
-HELP_TEXT = (
-    "*Usage:* `/gif <search terms>`, e.g. `/gif stonks only go up`\n"
-    "You get a private preview first: *Shuffle* through the results, then *Send* the one you like.\n"
-    f"_gif v{__version__} · {POWERED_BY}_"
-)
+def help_text(command: str) -> str:
+    return (
+        f"*Usage:* `{command} <search terms>`, e.g. `{command} stonks only go up`\n"
+        "You get a private preview first: *Shuffle* through the results, then *Send* the one you like.\n"
+        f"_gif v{__version__} · {POWERED_BY}_"
+    )
 
 
 def state(q: str, i: int) -> str:
@@ -44,7 +48,7 @@ def parse_state(value: str) -> tuple[str, int]:
         return "", 0
 
 
-def picker_blocks(q: str, gifs: list[Gif], i: int) -> list[dict]:
+def picker_blocks(q: str, gifs: list[Gif], i: int, command: str = DEFAULT_COMMAND) -> list[dict]:
     i %= len(gifs)
     g = gifs[i]
     buttons = [
@@ -60,19 +64,19 @@ def picker_blocks(q: str, gifs: list[Gif], i: int) -> list[dict]:
                     "text": {"type": "plain_text", "text": "Cancel"}, "value": state(q, i)})
     return [
         {"type": "image", "image_url": g.preview_url, "alt_text": g.title[:2000],
-         "title": {"type": "plain_text", "text": f"/gif {q}"[:2000]}},
+         "title": {"type": "plain_text", "text": f"{command} {q}"[:2000]}},
         {"type": "context", "elements": [{"type": "mrkdwn",
          "text": f"{i + 1} of {len(gifs)} · <{g.page_url}|{_esc(g.title)}> · {POWERED_BY}"}]},
         {"type": "actions", "block_id": "gif_picker", "elements": buttons},
     ]
 
 
-def posted_blocks(q: str, g: Gif, user_id: str) -> list[dict]:
+def posted_blocks(q: str, g: Gif, user_id: str, command: str = DEFAULT_COMMAND) -> list[dict]:
     return [
         {"type": "image", "image_url": g.url, "alt_text": g.title[:2000],
          "title": {"type": "plain_text", "text": q[:2000]}},
         {"type": "context", "elements": [{"type": "mrkdwn",
-         "text": f"<@{user_id}> · /gif {_esc(q)} · {POWERED_BY}"}]},
+         "text": f"<@{user_id}> · {command} {_esc(q)} · {POWERED_BY}"}]},
     ]
 
 
@@ -80,8 +84,9 @@ def _esc(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def create_app(klipy: Klipy, command: str = "/gif", token: str | None = None) -> App:
+def create_app(klipy: Klipy, command: str = DEFAULT_COMMAND, token: str | None = None) -> App:
     app = App(token=token or os.environ["SLACK_BOT_TOKEN"])
+    name = command  # the handler below gets Slack's payload as `command`
 
     def results(q: str) -> list[Gif] | str:
         """The GIFs for q, or a message to show instead."""
@@ -98,14 +103,14 @@ def create_app(klipy: Klipy, command: str = "/gif", token: str | None = None) ->
     def gif_command(ack, command, respond):
         q = normalize_query(command.get("text") or "")
         if q in ("", "help", "?"):
-            ack(text=HELP_TEXT)
+            ack(text=help_text(name))
             return
         ack()
         found = results(q)
         if isinstance(found, str):
             respond(text=found, response_type="ephemeral")
             return
-        respond(text=f"/gif {q}", blocks=picker_blocks(q, found, 0), response_type="ephemeral")
+        respond(text=f"{name} {q}", blocks=picker_blocks(q, found, 0, name), response_type="ephemeral")
 
     def show(ack, body, respond):
         ack()
@@ -114,7 +119,7 @@ def create_app(klipy: Klipy, command: str = "/gif", token: str | None = None) ->
         if isinstance(found, str):
             respond(text=found, replace_original=True)
             return
-        respond(text=f"/gif {q}", blocks=picker_blocks(q, found, i), replace_original=True)
+        respond(text=f"{name} {q}", blocks=picker_blocks(q, found, i, name), replace_original=True)
 
     app.action(NEXT)(show)
     app.action(PREV)(show)
@@ -134,8 +139,8 @@ def create_app(klipy: Klipy, command: str = "/gif", token: str | None = None) ->
             respond(text=found, replace_original=True)
             return
         g = found[i % len(found)]
-        blocks = posted_blocks(q, g, user)
-        text = f"<@{user}>: /gif {q}"
+        blocks = posted_blocks(q, g, user, name)
+        text = f"<@{user}>: {name} {q}"
         try:
             respond(delete_original=True)
             respond(text=text, blocks=blocks, response_type="in_channel", replace_original=False)
@@ -184,7 +189,7 @@ def main() -> None:
         limit=int(os.environ.get("GIF_RESULTS", "24")),
     )
     log.info("KLIPY rating %s, %d results per search", klipy.rating, klipy.limit)
-    app = create_app(klipy, command=os.environ.get("GIF_COMMAND", "/gif"), token=bot_token)
+    app = create_app(klipy, command=os.environ.get("GIF_COMMAND", DEFAULT_COMMAND), token=bot_token)
     log.info("starting gif in Socket Mode 🚀")
     SocketModeHandler(app, os.environ["SLACK_APP_TOKEN"]).start()
 

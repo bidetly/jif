@@ -1,13 +1,13 @@
 # gif 🚀
 
-A Slack bot that finds you the perfect reaction GIF.
+A Slack bot that finds you the perfect reaction GIF. The command is `/jif` (it's pronounced JIF), because Slack's own built-in `/gif` always takes priority over app commands.
 
 ```
-/gif stonks only go up     # private preview: Shuffle until it's right, then Send
-/gif                       # help
+/jif stonks only go up     # private preview: Shuffle until it's right, then Send
+/jif                       # help
 ```
 
-`/gif <search terms>` shows a preview only you can see, with **Send**, **Shuffle**, **Back** and **Cancel**. Shuffle walks through the top 24 results for your search. Nothing hits the channel until you press Send, and then the GIF is posted with your name on it.
+`/jif <search terms>` shows a preview only you can see, with **Send**, **Shuffle**, **Back** and **Cancel**. Shuffle walks through the top 24 results for your search. Nothing hits the channel until you press Send, and then the GIF is posted with your name on it.
 
 GIFs come from [KLIPY](https://klipy.com) (Tenor's API shut down in June 2026). Search results are cached for an hour, so shuffling doesn't burn API calls: a KLIPY test key allows 100 searches an hour, and you can request a production key in the KLIPY Partner Panel if that ever runs out.
 
@@ -29,7 +29,7 @@ Sign in at <https://partner.klipy.com>, open **API Keys**, create a platform and
 ```sh
 cp .env.example .env    # fill in the three values
 docker compose up -d --build
-docker compose logs -f  # "gif v1.0.0 (commit …)" then "starting gif in Socket Mode"
+docker compose logs -f  # "gif v1.1.0 (commit …)" then "starting gif in Socket Mode"
 ```
 
 ### With Arcane (git sync)
@@ -52,7 +52,7 @@ set -a; . ./.env; set +a
 | `GIF_RATING` | `pg-13` | `g`, `pg`, `pg-13` or `r` |
 | `GIF_LOCALE` | `en_US` | |
 | `GIF_RESULTS` | `24` | results per search to shuffle through (8–50) |
-| `GIF_COMMAND` | `/gif` | if you rename the slash command |
+| `GIF_COMMAND` | `/jif` | if you rename the slash command |
 | `LOG_LEVEL` | `INFO` | |
 
 ## Tests
@@ -66,4 +66,4 @@ set -a; . ./.env; set +a
 - `gifbot/version.py`: git commit lookup for the startup log
 
 ## Versioning
-The version lives in `gifbot/__init__.py` (semver). At startup the bot logs it with the git commit it was built from, e.g. `gif v1.0.0 (commit 34f73bb8456f)`. `/gif help` shows the version too.
+The version lives in `gifbot/__init__.py` (semver). At startup the bot logs it with the git commit it was built from, e.g. `gif v1.1.0 (commit 34f73bb8456f)`. `/jif help` shows the version too.

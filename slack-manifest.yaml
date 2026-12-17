@@ -7,7 +7,7 @@ features:
     display_name: gif
     always_online: true
   slash_commands:
-    - command: /gif
+    - command: /jif
       description: Find a GIF, shuffle until it's perfect, then send it
       usage_hint: "<search terms>"
       should_escape: false
