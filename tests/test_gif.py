@@ -146,3 +146,12 @@ def test_github_sha_fallback(monkeypatch):
 
     monkeypatch.setattr(version.urllib.request, "urlopen", boom)
     assert version.github_sha() is None
+
+
+def test_help_text():
+    from gifbot.app import HELP_WORDS, help_text
+
+    text = help_text("/jif", 50, "r")
+    assert "`/jif <search terms>`" in text and "`/jif --help`" in text
+    assert "top 50 results" in text and "rated r" in text
+    assert {"", "help", "--help", "-h"} <= set(HELP_WORDS)

@@ -28,11 +28,19 @@ SEND, NEXT, PREV, CANCEL = "gif_send", "gif_next", "gif_prev", "gif_cancel"
 POWERED_BY = "Powered by KLIPY"
 DEFAULT_COMMAND = "/jif"
 
-def help_text(command: str) -> str:
+HELP_WORDS = ("", "help", "--help", "-h", "?")
+
+
+def help_text(command: str, results: int = 24, rating: str = "pg-13") -> str:
     return (
-        f"*Usage:* `{command} <search terms>`, e.g. `{command} stonks only go up`\n"
-        "You get a private preview first: *Shuffle* through the results, then *Send* the one you like.\n"
-        f"_jif v{__version__} · {POWERED_BY}_"
+        f"*{command}* finds a GIF and lets you pick it before anyone sees it.\n"
+        f"• `{command} <search terms>`, e.g. `{command} stonks only go up`\n"
+        f"• `{command} --help` shows this\n"
+        "You get a preview only you can see:\n"
+        f"• *Shuffle* / *Back* step through the top {results} results\n"
+        "• *Send* posts it to the channel with your name on it\n"
+        "• *Cancel* throws it away\n"
+        f"_jif v{__version__} · rated {rating} · {POWERED_BY}_"
     )
 
 
@@ -102,8 +110,8 @@ def create_app(klipy: Klipy, command: str = DEFAULT_COMMAND, token: str | None =
     @app.command(command)
     def gif_command(ack, command, respond):
         q = normalize_query(command.get("text") or "")
-        if q in ("", "help", "?"):
-            ack(text=help_text(name))
+        if q in HELP_WORDS:
+            ack(text=help_text(name, klipy.limit, klipy.rating))
             return
         ack()
         found = results(q)

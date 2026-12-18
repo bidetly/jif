@@ -4,7 +4,7 @@ A Slack bot that finds you the perfect reaction GIF. The command is `/jif` (it's
 
 ```
 /jif stonks only go up     # private preview: Shuffle until it's right, then Send
-/jif                       # help
+/jif --help                # help (also: /jif, /jif help)
 ```
 
 `/jif <search terms>` shows a preview only you can see, with **Send**, **Shuffle**, **Back** and **Cancel**. Shuffle walks through the top 24 results for your search. Nothing hits the channel until you press Send, and then the GIF is posted with your name on it.
