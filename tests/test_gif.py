@@ -115,8 +115,9 @@ def test_posted_blocks():
     g = parse_gif(item())
     blocks = posted_blocks("cat <3", g, "U1")
     assert blocks[0]["image_url"].endswith("md.gif")
-    assert "<@U1>" in blocks[1]["elements"][0]["text"]
-    assert "&lt;3" in blocks[1]["elements"][0]["text"]
+    assert blocks[0]["title"]["text"] == "cat <3"  # search text only in the title
+    footer = blocks[1]["elements"][0]["text"]
+    assert footer == "<@U1> · Powered by <https://klipy.com|KLIPY>"
 
 
 def test_github_sha_fallback(monkeypatch):

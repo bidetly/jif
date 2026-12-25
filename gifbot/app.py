@@ -25,7 +25,7 @@ from .version import git_sha
 log = logging.getLogger("gifbot")
 
 SEND, NEXT, PREV, CANCEL = "gif_send", "gif_next", "gif_prev", "gif_cancel"
-POWERED_BY = "Powered by KLIPY"
+POWERED_BY = "Powered by <https://klipy.com|KLIPY>"  # Slack mrkdwn link
 DEFAULT_COMMAND = "/jif"
 
 HELP_WORDS = ("", "help", "--help", "-h", "?")
@@ -79,12 +79,12 @@ def picker_blocks(q: str, gifs: list[Gif], i: int, command: str = DEFAULT_COMMAN
     ]
 
 
-def posted_blocks(q: str, g: Gif, user_id: str, command: str = DEFAULT_COMMAND) -> list[dict]:
+def posted_blocks(q: str, g: Gif, user_id: str) -> list[dict]:
     return [
         {"type": "image", "image_url": g.url, "alt_text": g.title[:2000],
          "title": {"type": "plain_text", "text": q[:2000]}},
         {"type": "context", "elements": [{"type": "mrkdwn",
-         "text": f"<@{user_id}> · {command} {_esc(q)} · {POWERED_BY}"}]},
+         "text": f"<@{user_id}> · {POWERED_BY}"}]},
     ]
 
 
@@ -147,7 +147,7 @@ def create_app(klipy: Klipy, command: str = DEFAULT_COMMAND, token: str | None =
             respond(text=found, replace_original=True)
             return
         g = found[i % len(found)]
-        blocks = posted_blocks(q, g, user, name)
+        blocks = posted_blocks(q, g, user)
         text = f"<@{user}>: {name} {q}"
         try:
             respond(delete_original=True)
